@@ -5,6 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import api from "../../services/api";
 import "./ResetPassword.css";
 
+
 function ResetPassword() {
   const { token } = useParams();
   const navigate = useNavigate();
@@ -88,7 +89,7 @@ function ResetPassword() {
   };
 
   return (
-    <main className="auth-page">
+ <main className="auth-page reset-password-page">
       <section className="auth-card">
         <span className="auth-eyebrow">ACCOUNT SECURITY</span>
 
