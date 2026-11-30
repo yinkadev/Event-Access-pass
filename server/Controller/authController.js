@@ -358,6 +358,7 @@ if (passwordError) {
 
     // Hash and save the new password
     user.password = await bcrypt.hash(password, 10);
+    user.passwordChangedAt = new Date();
 
     // Make the reset token unusable after successful reset
     user.resetPasswordToken = undefined;

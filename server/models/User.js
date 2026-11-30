@@ -27,6 +27,12 @@ resetPasswordToken: {
   select: false,
 },
 
+passwordChangedAt: {
+  type: Date,
+  default: undefined,
+  select: false,
+},
+
 resetPasswordExpires: {
   type: Date,
   default: undefined,

@@ -4,7 +4,6 @@ const User = require("../models/User");
 
 const protect = async (req, res, next) => {
   try {
-    // Check that the JWT secret is configured
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is missing from environment variables.");
 
@@ -14,7 +13,6 @@ const protect = async (req, res, next) => {
       });
     }
 
-    // Require the correct Bearer token format
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -33,7 +31,6 @@ const protect = async (req, res, next) => {
       });
     }
 
-    // Verify the JWT
     let decoded;
 
     try {
@@ -47,11 +44,11 @@ const protect = async (req, res, next) => {
       });
     }
 
-    // Validate the user ID contained in the token
     if (
       !decoded ||
       typeof decoded.id !== "string" ||
-      !/^[a-fA-F0-9]{24}$/.test(decoded.id)
+      !/^[a-fA-F0-9]{24}$/.test(decoded.id) ||
+      typeof decoded.iat !== "number"
     ) {
       return res.status(401).json({
         success: false,
@@ -59,13 +56,27 @@ const protect = async (req, res, next) => {
       });
     }
 
-    // Retrieve the current user from the database
-    req.user = await User.findById(decoded.id).select("-password");
+    req.user = await User.findById(decoded.id).select(
+      "+passwordChangedAt"
+    );
 
     if (!req.user) {
       return res.status(401).json({
         success: false,
         message: "User account not found.",
+      });
+    }
+
+    // Reject tokens issued before the user's password was changed.
+    if (
+      req.user.passwordChangedAt &&
+      decoded.iat < Math.floor(
+        req.user.passwordChangedAt.getTime() / 1000
+      )
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Your password has changed. Please log in again.",
       });
     }
 
