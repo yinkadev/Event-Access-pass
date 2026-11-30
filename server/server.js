@@ -54,7 +54,18 @@ app.use("/api/contact", contactRoutes);
 app.use((req, res) => res.status(404).json({ success: false, message: "API route not found." }));
 app.use((err, req, res, next) => {
   console.error("Unhandled API error:", err);
-  res.status(err.status || 500).json({ success: false, message: err.status ? err.message : "An unexpected server error occurred." });
+
+  const statusCode = err.status || err.statusCode || 500;
+
+  const message =
+    statusCode >= 400 && statusCode < 500
+      ? err.message
+      : "An unexpected server error occurred.";
+
+  res.status(statusCode).json({
+    success: false,
+    message,
+  });
 });
 
 const PORT = process.env.PORT || 2000;
