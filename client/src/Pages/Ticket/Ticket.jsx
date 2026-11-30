@@ -2,9 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../../services/api";
-
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
 import "./Ticket.css";
 
 function Ticket() {
@@ -58,9 +55,18 @@ function Ticket() {
       const ticketElement = ticketRefs.current[index];
 
       if (!ticketElement) {
-        setDownloadError("Unable to prepare this ticket for download.");
+        setDownloadError(
+          "Unable to prepare this ticket for download."
+        );
         return;
       }
+
+      // Load PDF libraries only when the user clicks download
+      const [{ default: html2canvas }, { default: jsPDF }] =
+        await Promise.all([
+          import("html2canvas"),
+          import("jspdf"),
+        ]);
 
       const canvas = await html2canvas(ticketElement, {
         scale: 2,
@@ -103,8 +109,13 @@ function Ticket() {
   if (error || !booking) {
     return (
       <main className="ticket-page">
-        <p role="alert">{error || "Booking not found."}</p>
-        <Link to="/my-bookings">Back to my bookings</Link>
+        <p role="alert">
+          {error || "Booking not found."}
+        </p>
+
+        <Link to="/my-bookings">
+          Back to my bookings
+        </Link>
       </main>
     );
   }
@@ -129,12 +140,19 @@ function Ticket() {
 
         <p>
           <strong>Total:</strong>{" "}
-          ₦{Number(booking.totalPrice || 0).toLocaleString("en-GB")}
+          ₦
+          {Number(
+            booking.totalPrice || 0
+          ).toLocaleString("en-GB")}
         </p>
 
         <p>
           <strong>Payment:</strong>{" "}
-          <span className={isPaid ? "confirmed" : "pending-payment"}>
+          <span
+            className={
+              isPaid ? "confirmed" : "pending-payment"
+            }
+          >
             {isPaid ? "Paid" : "Pending"}
           </span>
         </p>
@@ -143,8 +161,9 @@ function Ticket() {
       {!isPaid && (
         <div className="payment-notice">
           <p>
-            Your booking has been recorded, but your individual tickets
-            will only be valid for admission after payment is confirmed.
+            Your booking has been recorded, but your individual
+            tickets will only be valid for admission after
+            payment is confirmed.
           </p>
 
           <Link
@@ -175,13 +194,19 @@ function Ticket() {
           <div className="individual-tickets">
             {tickets.map((ticket, index) => {
               const ticketUsed =
-                ticket.checkedIn || ticket.ticketStatus === "used";
+                ticket.checkedIn ||
+                ticket.ticketStatus === "used";
 
               const ticketCancelled =
                 ticket.ticketStatus === "cancelled";
 
               return (
-                <div className="individual-ticket-wrapper" key={ticket._id || ticket.ticketCode}>
+                <div
+                  className="individual-ticket-wrapper"
+                  key={
+                    ticket._id || ticket.ticketCode
+                  }
+                >
                   <div
                     className="ticket"
                     ref={(element) => {
@@ -198,7 +223,9 @@ function Ticket() {
                     />
 
                     <div className="ticket-body">
-                      <h2>{event.title || "AccessPass Ticket"}</h2>
+                      <h2>
+                        {event.title || "AccessPass Ticket"}
+                      </h2>
 
                       <p>
                         <strong>📍 Venue:</strong>{" "}
@@ -208,17 +235,26 @@ function Ticket() {
                       <p>
                         <strong>📅 Date:</strong>{" "}
                         {event.date
-                          ? new Date(event.date).toLocaleDateString("en-GB")
+                          ? new Date(
+                              event.date
+                            ).toLocaleDateString("en-GB")
                           : "To be confirmed"}
                       </p>
 
                       <p>
-                        <strong>Ticket:</strong> {index + 1} of {tickets.length}
+                        <strong>Ticket:</strong>{" "}
+                        {index + 1} of {tickets.length}
                       </p>
 
                       <p>
                         <strong>Payment:</strong>{" "}
-                        <span className={isPaid ? "confirmed" : "pending-payment"}>
+                        <span
+                          className={
+                            isPaid
+                              ? "confirmed"
+                              : "pending-payment"
+                          }
+                        >
                           {isPaid ? "Paid" : "Pending"}
                         </span>
                       </p>
@@ -252,8 +288,9 @@ function Ticket() {
                           />
                         ) : (
                           <p>
-                            Complete payment to activate this ticket
-                            and access its admission QR code.
+                            Complete payment to activate this
+                            ticket and access its admission QR
+                            code.
                           </p>
                         )}
                       </div>
@@ -263,7 +300,9 @@ function Ticket() {
                   <button
                     type="button"
                     className="download-btn"
-                    onClick={() => downloadTicket(ticket, index)}
+                    onClick={() =>
+                      downloadTicket(ticket, index)
+                    }
                   >
                     Download Ticket {index + 1} PDF
                   </button>
@@ -275,7 +314,10 @@ function Ticket() {
       )}
 
       <p className="back-bookings-wrapper">
-        <Link to="/my-bookings" className="back-bookings-btn">
+        <Link
+          to="/my-bookings"
+          className="back-bookings-btn"
+        >
           Back to my bookings
         </Link>
       </p>
