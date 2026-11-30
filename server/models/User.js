@@ -14,10 +14,24 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
     },
 
-    password: {
-      type: String,
-      required: true,
-    },
+password: {
+  type: String,
+  required: true,
+  select: false,
+},
+
+
+resetPasswordToken: {
+  type: String,
+  default: undefined,
+  select: false,
+},
+
+resetPasswordExpires: {
+  type: Date,
+  default: undefined,
+  select: false,
+},
 
     role: {
       type: String,

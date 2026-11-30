@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import "./Register.css";
+import { Eye, EyeOff } from "lucide-react";
 
 function Register() {
   const navigate = useNavigate();
@@ -15,18 +16,61 @@ function Register() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  const passwordRequirements = [
+    {
+      label: "At least 8 characters",
+      valid: formData.password.length >= 8,
+    },
+    {
+      label: "At least one uppercase letter (A-Z)",
+      valid: /[A-Z]/.test(formData.password),
+    },
+    {
+      label: "At least one lowercase letter (a-z)",
+      valid: /[a-z]/.test(formData.password),
+    },
+    {
+      label: "At least one number (0-9)",
+      valid: /[0-9]/.test(formData.password),
+    },
+    {
+      label: "At least one special character (@, #, !, $)",
+      valid: /[^A-Za-z0-9]/.test(formData.password),
+    },
+  ];
+
+  const allRequirementsMet = passwordRequirements.every(
+    (requirement) => requirement.valid
+  );
 
   const handleChange = (e) => {
     setFormData((current) => ({
       ...current,
       [e.target.name]: e.target.value,
     }));
+
+    if (error) {
+      setError("");
+    }
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
+
+    if (!allRequirementsMet) {
+      setError("Please meet all password requirements.");
+      return;
+    }
+
+    if (new TextEncoder().encode(formData.password).length > 72) {
+      setError("Password is too long. Maximum is 72 bytes.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       await api.post("/auth/register", formData);
@@ -86,19 +130,49 @@ function Register() {
             />
           </label>
 
-          <label>
-            Password
-            <input
-              type="password"
-              name="password"
-              placeholder="At least 8 characters"
-              value={formData.password}
-              onChange={handleChange}
-              autoComplete="new-password"
-              minLength={8}
-              required
-            />
-          </label>
+         
+<label>
+  Password
+  <div className="password-input-wrapper">
+    <input
+      type={showPassword ? "text" : "password"}
+      name="password"
+      placeholder="Create a strong password"
+      value={formData.password}
+      onChange={handleChange}
+      autoComplete="new-password"
+      required
+    />
+
+    <button
+      type="button"
+      className="password-toggle"
+      onClick={() => setShowPassword((current) => !current)}
+      aria-label={showPassword ? "Hide password" : "Show password"}
+    >
+      {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+    </button>
+  </div>
+</label>
+
+
+          <div className="password-requirements">
+            <p>Password must contain:</p>
+
+            {passwordRequirements.map((requirement, index) => (
+              <div
+                key={index}
+                className={
+                  requirement.valid
+                    ? "requirement-valid"
+                    : "requirement-invalid"
+                }
+              >
+                <span>{requirement.valid ? "✓" : "○"}</span>
+                {requirement.label}
+              </div>
+            ))}
+          </div>
 
           <button type="submit" disabled={loading}>
             {loading ? "Creating account…" : "Create account"}
