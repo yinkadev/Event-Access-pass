@@ -265,3 +265,20 @@
     grid-column: auto;
   }
 }
+
+/* Booking statistics number colours */
+.booking-stat-card.total-stat strong {
+  color: #3563d9 !important;
+}
+
+.booking-stat-card.paid-stat strong {
+  color: #159653 !important;
+}
+
+.booking-stat-card.pending-stat strong {
+  color: #e58a16 !important;
+}
+
+.booking-stat-card.checkedin-stat strong {
+  color: #7654c8 !important;
+}

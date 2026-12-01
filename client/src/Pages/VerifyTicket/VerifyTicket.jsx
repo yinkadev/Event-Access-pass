@@ -185,17 +185,22 @@ function VerifyTicket() {
           <p role="status">{checkInMessage}</p>
         )}
 
-        {signedInUser?.role === "admin" && validForEntry && (
-          <button
-            type="button"
-            onClick={handleCheckIn}
-            disabled={checkingIn}
-          >
-            {checkingIn
-              ? "Checking in..."
-              : "Check in attendee"}
-          </button>
-        )}
+      {signedInUser?.role === "admin" && validForEntry && (
+  <div className="checkin-action">
+    <p className="checkin-instruction">
+      This ticket is valid for entry.
+    </p>
+
+    <button
+      type="button"
+      className="checkin-button"
+      onClick={handleCheckIn}
+      disabled={checkingIn}
+    >
+      {checkingIn ? "Checking in..." : "Check in Attendee"}
+    </button>
+  </div>
+)}
       </div>
     </section>
   );

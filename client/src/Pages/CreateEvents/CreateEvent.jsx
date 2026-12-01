@@ -27,7 +27,15 @@ function CreateEvent() {
     <label>Description<textarea name="description" value={form.description} onChange={update} required rows={5} /></label>
     <label>Venue<input name="venue" value={form.venue} onChange={update} required /></label>
     <label>Date and time<input type="datetime-local" name="date" value={form.date} onChange={update} required /></label>
-    <div className="create-event-row"><label>Ticket price (₦)<input type="number" name="price" min="0" step="0.01" value={form.price} onChange={update} required /></label><label>Available tickets<input type="number" name="totalTickets" min="1" step="1" value={form.totalTickets} onChange={update} required /></label></div>
+    <div className="create-event-row"><label>Ticket price (₦)<input
+  type="number"
+  name="price"
+  min="0"
+  step="100"
+  value={form.price}
+  onChange={update}
+  required
+/></label><label>Available tickets<input type="number" name="totalTickets" min="1" step="1" value={form.totalTickets} onChange={update} required /></label></div>
     <label>Event image URL (optional)<input type="url" name="image" value={form.image} onChange={update} placeholder="https://…" /></label>
     <button type="submit" disabled={loading}>{loading ? "Publishing…" : "Publish event"}</button>
   </form></main>;

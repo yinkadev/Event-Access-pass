@@ -41,3 +41,44 @@
 .invalid h1 {
   color: red;
 }
+
+
+
+.checkin-action {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkin-instruction {
+  margin: 0;
+  color: #159653;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.checkin-button {
+  width: 100%;
+  max-width: 280px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #159653;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.checkin-button:hover {
+  background: #117a42;
+}
+
+.checkin-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

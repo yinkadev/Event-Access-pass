@@ -134,13 +134,19 @@ function MyBookings() {
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  className="view-ticket-btn"
-                  onClick={() => navigate(`/ticket/${booking._id}`)}
-                >
-                  View Tickets
-                </button>
+              <div className="view-ticket-wrapper">
+  <button
+    type="button"
+    className="view-ticket-btn"
+    onClick={() => navigate(`/ticket/${booking._id}`)}
+  >
+    View Tickets
+  </button>
+
+  <small className="view-ticket-hint">
+    Click View Tickets to proceed to make payments and confirm your booking.
+  </small>
+</div>
               </div>
             </div>
           );

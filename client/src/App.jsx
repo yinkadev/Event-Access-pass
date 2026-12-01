@@ -1,9 +1,24 @@
 
-import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 
 import Navbar from "./Compnents/Navbar/Navbar";
 import Footer from "./Compnents/Footer/footer";
+
+// Automatically scroll to the top whenever the page changes
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
+  }, [pathname]);
+
+  return null;
+}
 
 // Lazy-loaded pages
 const Home = lazy(() => import("./Pages/Home/Home"));
@@ -32,6 +47,8 @@ const PrivacyPolicy = lazy(() => import("./Pages/PrivacyPolicy/PrivacyPolicy"));
 function App() {
   return (
     <>
+      <ScrollToTop />
+
       <Navbar />
 
       <Suspense fallback={<div>Loading page...</div>}>

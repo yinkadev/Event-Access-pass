@@ -126,22 +126,22 @@ function ManageBookings() {
       </div>
 
       <section className="booking-stats">
-        <article className="booking-stat-card">
+        <article className="booking-stat-card total-stat">
           <span>Total bookings</span>
           <strong>{bookings.length}</strong>
         </article>
 
-        <article className="booking-stat-card">
+        <article className="booking-stat-card paid-stat">
           <span>Paid bookings</span>
           <strong>{paidCount}</strong>
         </article>
 
-        <article className="booking-stat-card">
+        <article className="booking-stat-card pending-stat">
           <span>Pending payments</span>
           <strong>{pendingCount}</strong>
         </article>
 
-        <article className="booking-stat-card">
+        <article className="booking-stat-card checkedin-stat">
           <span>Checked-in tickets</span>
           <strong>{checkedInCount}</strong>
         </article>
