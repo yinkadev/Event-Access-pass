@@ -9,19 +9,14 @@ const sendEmail = async ({
   attachments = [],
   replyTo,
 }) => {
-  if (
-    !process.env.BREVO_API_KEY ||
-    !process.env.EMAIL_FROM_ADDRESS
-  ) {
+  if (!process.env.BREVO_API_KEY || !process.env.EMAIL_FROM_ADDRESS) {
     throw new Error(
       "Email configuration is incomplete. Check BREVO_API_KEY and EMAIL_FROM_ADDRESS."
     );
   }
 
-  // Convert inline QR-code attachments into embedded images.
   let emailHtml = html || "";
-
-  const regularAttachments = [];
+  const emailAttachments = [];
 
   for (const attachment of attachments) {
     const content = Buffer.isBuffer(attachment.content)
@@ -31,11 +26,19 @@ const sendEmail = async ({
     const base64Content = content.toString("base64");
 
     if (attachment.cid) {
-      const dataUrl = `data:${attachment.contentType || "image/png"};base64,${base64Content}`;
+      // Match the HTML CID reference to the attachment filename.
+      const inlineName = attachment.filename;
 
-      emailHtml = emailHtml.split(`cid:${attachment.cid}`).join(dataUrl);
+      emailHtml = emailHtml
+        .split(`cid:${attachment.cid}`)
+        .join(`cid:${inlineName}`);
+
+      emailAttachments.push({
+        name: inlineName,
+        content: base64Content,
+      });
     } else {
-      regularAttachments.push({
+      emailAttachments.push({
         name: attachment.filename,
         content: base64Content,
       });
@@ -47,18 +50,14 @@ const sendEmail = async ({
       name: process.env.EMAIL_FROM_NAME || "AccessPass",
       email: process.env.EMAIL_FROM_ADDRESS,
     },
-    to: [
-      {
-        email: to,
-      },
-    ],
+    to: [{ email: to }],
     subject,
     htmlContent: emailHtml,
     textContent: text || "",
   };
 
-  if (regularAttachments.length > 0) {
-    payload.attachment = regularAttachments;
+  if (emailAttachments.length > 0) {
+    payload.attachment = emailAttachments;
   }
 
   if (replyTo) {
@@ -85,7 +84,10 @@ const sendEmail = async ({
       }
     );
 
-    console.log("AccessPass email accepted by Brevo:", response.data.messageId);
+    console.log(
+      "AccessPass email accepted by Brevo:",
+      response.data.messageId
+    );
 
     return response.data;
   } catch (error) {
@@ -99,4 +101,3 @@ const sendEmail = async ({
 };
 
 module.exports = { sendEmail };
-
